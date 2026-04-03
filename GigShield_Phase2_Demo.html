@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GigShield — AI-Powered Income Insurance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --teal:#0f7b6c;--teal-light:#e0f5f2;--teal-dark:#085048;
+    --navy:#0d1f3c;--navy-mid:#1a3358;
+    --amber:#f59e0b;--amber-light:#fff8e6;
+    --red:#dc2626;--red-light:#fef2f2;
+    --green:#16a34a;--green-light:#f0fdf4;
+    --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+    --gray-400:#94a3b8;--gray-600:#475569;--gray-800:#1e293b;
+    --white:#ffffff;
+    --radius:12px;--radius-sm:8px;--radius-lg:16px;
+    --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md:0 4px 6px rgba(0,0,0,0.07),0 2px 4px rgba(0,0,0,0.06);
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh}
+
+  /* NAV */
+  .nav{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+  .nav-brand{display:flex;align-items:center;gap:10px;color:white;font-weight:600;font-size:16px}
+  .nav-brand .shield{width:30px;height:30px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .nav-tabs{display:flex;gap:4px}
+  .nav-tab{background:none;border:none;color:rgba(255,255,255,0.6);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+  .nav-tab:hover{color:white;background:rgba(255,255,255,0.08)}
+  .nav-tab.active{color:white;background:rgba(255,255,255,0.15)}
+  .nav-badge{background:var(--teal);color:white;font-size:10px;padding:2px 6px;border-radius:20px;margin-left:4px}
+
+  /* PAGES */
+  .page{display:none;max-width:720px;margin:0 auto;padding:28px 20px}
+  .page.active{display:block}
+
+  /* CARDS */
+  .card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card-header{margin-bottom:20px}
+  .card-title{font-size:17px;font-weight:600;color:var(--gray-800)}
+  .card-sub{font-size:13px;color:var(--gray-600);margin-top:4px}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);border-radius:var(--radius-lg);padding:32px 28px;margin-bottom:20px;color:white;position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;right:-20px;top:-20px;width:140px;height:140px;background:rgba(15,123,108,0.3);border-radius:50%}
+  .hero::before{content:'';position:absolute;right:40px;bottom:-30px;width:90px;height:90px;background:rgba(15,123,108,0.2);border-radius:50%}
+  .hero-tag{display:inline-block;background:rgba(15,123,108,0.4);border:1px solid rgba(15,123,108,0.6);color:#5ee8d8;font-size:11px;padding:4px 10px;border-radius:20px;margin-bottom:12px;font-family:'DM Mono',monospace}
+  .hero h1{font-size:26px;font-weight:600;line-height:1.3;margin-bottom:8px}
+  .hero p{font-size:14px;color:rgba(255,255,255,0.7);line-height:1.6}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+  .hero-stat{background:rgba(255,255,255,0.08);border-radius:10px;padding:12px;text-align:center}
+  .hero-stat-val{font-size:20px;font-weight:600;color:white}
+  .hero-stat-label{font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px}
+
+  /* FORMS */
+  .form-group{margin-bottom:16px}
+  .form-label{display:block;font-size:13px;font-weight:500;color:var(--gray-600);margin-bottom:6px}
+  .form-input,.form-select{width:100%;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:white;transition:border-color 0.2s,box-shadow 0.2s;outline:none}
+  .form-input:focus,.form-select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,123,108,0.12)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-hint{font-size:11px;color:var(--gray-400);margin-top:4px}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;border:none}
+  .btn-primary{background:var(--teal);color:white}
+  .btn-primary:hover{background:var(--teal-dark)}
+  .btn-secondary{background:var(--gray-100);color:var(--gray-800);border:1px solid var(--gray-200)}
+  .btn-secondary:hover{background:var(--gray-200)}
+  .btn-danger{background:var(--red-light);color:var(--red);border:1px solid #fecaca}
+  .btn-full{width:100%}
+  .btn-lg{padding:13px 24px;font-size:15px}
+
+  /* STEPS */
+  .steps{display:flex;gap:8px;margin-bottom:24px}
+  .step{flex:1;height:4px;border-radius:2px;background:var(--gray-200);transition:background 0.3s}
+  .step.done{background:var(--teal)}
+  .step.active{background:var(--amber)}
+  .step-label{font-size:12px;color:var(--gray-600);margin-bottom:8px}
+  .step-label span{font-weight:600;color:var(--teal)}
+
+  /* TIER CARDS */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .tier-card{border:2px solid var(--gray-200);border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:all 0.2s;position:relative;text-align:center}
+  .tier-card:hover{border-color:var(--teal);background:var(--teal-light)}
+  .tier-card.selected{border-color:var(--teal);background:var(--teal-light)}
+  .tier-card .tier-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--teal);color:white;font-size:10px;padding:2px 10px;border-radius:20px;white-space:nowrap}
+  .tier-name{font-size:13px;font-weight:600;color:var(--gray-800);margin-bottom:6px}
+  .tier-price{font-size:22px;font-weight:600;color:var(--teal)}
+  .tier-price span{font-size:12px;font-weight:400;color:var(--gray-600)}
+  .tier-payout{font-size:12px;color:var(--gray-600);margin-top:4px}
+  .tier-hours{font-size:11px;color:var(--gray-400);margin-top:2px}
+
+  /* PREMIUM BREAKDOWN */
+  .premium-box{background:var(--teal-light);border:1px solid rgba(15,123,108,0.2);border-radius:var(--radius);padding:18px;margin:16px 0}
+  .premium-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(15,123,108,0.1);font-size:13px}
+  .premium-row:last-child{border-bottom:none;font-weight:600;font-size:15px;padding-top:10px;color:var(--teal-dark)}
+  .premium-label{color:var(--gray-600)}
+  .premium-val{font-family:'DM Mono',monospace}
+  .premium-val.pos{color:var(--red)}
+  .premium-val.neg{color:var(--green)}
+
+  /* TRIGGERS */
+  .triggers-grid{display:flex;flex-direction:column;gap:10px}
+  .trigger-item{background:white;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+  .trigger-item.active-trigger{border-color:#fca5a5;background:var(--red-light)}
+  .trigger-item.active-trigger .trigger-status{background:var(--red);color:white}
+  .trigger-left{display:flex;align-items:center;gap:12px}
+  .trigger-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .trigger-name{font-size:14px;font-weight:500;color:var(--gray-800)}
+  .trigger-val{font-size:12px;color:var(--gray-600);font-family:'DM Mono',monospace}
+  .trigger-status{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;background:var(--green-light);color:var(--green)}
+
+  /* CLAIMS */
+  .claim-card{border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+  .claim-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .claim-info{flex:1}
+  .claim-title{font-size:14px;font-weight:500;color:var(--gray-800)}
+  .claim-meta{font-size:12px;color:var(--gray-400);margin-top:2px}
+  .claim-right{text-align:right}
+  .claim-amount{font-size:16px;font-weight:600;color:var(--green)}
+  .claim-status{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;margin-top:4px}
+  .status-paid{background:var(--green-light);color:var(--green)}
+  .status-processing{background:var(--amber-light);color:#92400e}
+  .status-rejected{background:var(--red-light);color:var(--red)}
+
+  /* STATS ROW */
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .stat-box{background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .stat-val{font-size:22px;font-weight:600;color:var(--gray-800)}
+  .stat-label{font-size:12px;color:var(--gray-400);margin-top:4px}
+  .stat-sub{font-size:11px;color:var(--teal);margin-top:2px;font-weight:500}
+
+  /* ALERT BANNER */
+  .alert{border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;font-size:13px}
+  .alert-warning{background:var(--amber-light);border:1px solid #fcd34d;color:#78350f}
+  .alert-success{background:var(--green-light);border:1px solid #86efac;color:#14532d}
+  .alert-danger{background:var(--red-light);border:1px solid #fca5a5;color:#7f1d1d}
+  .alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+  .alert strong{font-weight:600}
+
+  /* MISC */
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+  .badge-green{background:var(--green-light);color:var(--green)}
+  .badge-amber{background:var(--amber-light);color:#92400e}
+  .badge-red{background:var(--red-light);color:var(--red)}
+  .badge-teal{background:var(--teal-light);color:var(--teal-dark)}
+  .divider{border:none;border-top:1px solid var(--gray-200);margin:16px 0}
+  .text-muted{color:var(--gray-400);font-size:13px}
+  .section-title{font-size:15px;font-weight:600;color:var(--gray-800);margin-bottom:14px}
+  .flex-between{display:flex;justify-content:space-between;align-items:center}
+  .fraud-meter{height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;margin-top:6px}
+  .fraud-fill{height:100%;border-radius:4px;transition:width 0.5s}
+  .success-anim{text-align:center;padding:20px 0}
+  .success-circle{width:64px;height:64px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px}
+
+  /* LOADER */
+  .loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .processing-overlay{text-align:center;padding:24px}
+  .big-spinner{width:48px;height:48px;border:3px solid var(--gray-200);border-top-color:var(--teal);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="shield">🛡</div>
+    GigShield
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('register')">Register</button>
+    <button class="nav-tab" onclick="showPage('policy')">Policy <span class="nav-badge" id="policy-badge" style="display:none">✓</span></button>
+    <button class="nav-tab" onclick="showPage('triggers')">Live Triggers</button>
+    <button class="nav-tab" onclick="showPage('claims')">Claims</button>
+    <button class="nav-tab" onclick="showPage('dashboard')">Dashboard</button>
+  </div>
+</nav>
+
+<!-- ==================== PAGE: REGISTER ==================== -->
+<div class="page active" id="page-register">
+  <div class="hero">
+    <div class="hero-tag">DEVTRAILS 2026 — PHASE 2 DEMO</div>
+    <h1>Income Protection for Delivery Partners</h1>
+    <p>AI-powered parametric insurance that pays you automatically when disruptions stop your work. Starting at ₹29/week.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">₹29</div><div class="hero-stat-label">Min/week</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">5</div><div class="hero-stat-label">Auto Triggers</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">&lt;2min</div><div class="hero-stat-label">Auto Payout</div></div>
+    </div>
+  </div>
+
+  <!-- STEP INDICATOR -->
+  <div class="step-label" id="step-label"><span>Step 1 of 3</span> — Personal Details</div>
+  <div class="steps">
+    <div class="step active" id="s1"></div>
+    <div class="step" id="s2"></div>
+    <div class="step" id="s3"></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="reg-step1">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Personal Information</div>
+        <div class="card-sub">Tell us about yourself to get started</div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="r-name" placeholder="Ravi Kumar" value="Ravi Kumar"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" id="r-phone" placeholder="9876543210" value="9876543210"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" id="r-email" placeholder="ravi@email.com" value="ravi.kumar@gmail.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Aadhaar / PAN (for KYC)</label>
+        <input class="form-input" placeholder="AAAPA1234A" value="AAAPA1234A"/>
+        <div class="form-hint">Used only for identity verification. Never shared.</div>
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="nextStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="reg-step2" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Platform & Zone Details</div>
+        <div class="card-sub">We use this to monitor your delivery zone for disruptions</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Platform</label>
+        <select class="form-select" id="r-platform">
+          <option value="amazon_flex">Amazon Flex</option>
+          <option value="flipkart">Flipkart Delivery</option>
+          <option value="meesho">Meesho Logistics</option>
+          <option value="myntra">Myntra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Partner / Agent ID</label>
+        <input class="form-input" placeholder="AMZ-FLEX-BLR-4821" value="AMZ-FLEX-BLR-4821"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select class="form-select" id="r-city" onchange="updateZoneRisk()">
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pincode</label>
+          <input class="form-input" id="r-pincode" placeholder="560001" value="560001"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Zone</label>
+        <select class="form-select">
+          <option>Zone A — Central</option>
+          <option>Zone B — East</option>
+          <option>Zone C — West</option>
+        </select>
+      </div>
+      <div id="zone-risk-box" class="alert alert-warning" style="margin-top:4px">
+        <div class="alert-icon">⚠</div>
+        <div><strong>Medium Risk Zone</strong> — Moderate flood history. This may affect your premium slightly.</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary" onclick="nextStep(1)" style="flex:1">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)" style="flex:2">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="reg-step3" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Earnings & Payment Setup</div>
+        <div class="card-sub">Used to calculate your payout if a claim is triggered</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Average Weekly Earnings (₹)</label>
+        <input class="form-input" id="r-earn" type="number" placeholder="4200" value="4200" oninput="updateEarnCalc()"/>
+        <div class="form-hint">Your approximate earnings from delivery in a normal week</div>
+      </div>
+      <div id="earn-calc" class="premium-box" style="margin-top:0">
+        <div class="premium-row"><span class="premium-label">Weekly earnings</span><span class="premium-val">₹4,200</span></div>
+        <div class="premium-row"><span class="premium-label">Daily rate (6 days)</span><span class="premium-val">₹700</span></div>
+        <div class="premium-row"><span class="premium-label">Hourly rate</span><span class="premium-val">₹87.5/hr</span></div>
+        <div class="premium-row"><span class="premium-label">Max possible payout (8hrs)</span><span class="premium-val">₹700</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">UPI ID for Instant Payouts</label>
+        <input class="form-input" placeholder="ravi@upi" value="ravi.kumar@okicici"/>
+      </div>
+      <div class="alert alert-success" style="margin-bottom:16px">
+        <div class="alert-icon">✓</div>
+        <div>Coverage activates <strong>immediately</strong> after registration. Payouts go directly to your UPI within 2 minutes of a validated claim.</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary" onclick="nextStep(2)" style="flex:1">← Back</button>
+        <button class="btn btn-primary" id="reg-btn" onclick="registerWorker()" style="flex:2">Join GigShield 🛡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="reg-success" style="display:none">
+    <div class="card">
+      <div class="success-anim">
+        <div class="success-circle">🎉</div>
+        <h2 style="font-size:20px;font-weight:600;margin-bottom:8px">Welcome to GigShield, Ravi!</h2>
+        <p class="text-muted" style="margin-bottom:20px">Your account is active. You're now protected.</p>
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-box"><div class="stat-val">1,847</div><div class="stat-label">Worker ID</div></div>
+          <div class="stat-box"><div class="stat-val">Medium</div><div class="stat-label">Risk Level</div></div>
+          <div class="stat-box"><div class="stat-val">Standard</div><div class="stat-label">Recommended</div></div>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="showPage('policy')">Choose Your Coverage Plan →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: POLICY ==================== -->
+<div class="page" id="page-policy">
+  <div class="card-header" style="margin-bottom:20px">
+    <div class="card-title" style="font-size:20px">Weekly Coverage Plans</div>
+    <div class="card-sub">AI adjusts your premium each week. Cancel anytime.</div>
+  </div>
+
+  <div class="tiers">
+    <div class="tier-card" id="tier-basic" onclick="selectTier('basic')">
+      <div class="tier-name">Basic Shield</div>
+      <div class="tier-price">₹29<span>/week</span></div>
+      <div class="tier-payout">Up to ₹1,000</div>
+      <div class="tier-hours">4 hrs covered</div>
+    </div>
+    <div class="tier-card selected" id="tier-standard" onclick="selectTier('standard')">
+      <div class="tier-badge">Recommended</div>
+      <div class="tier-name">Standard Shield</div>
+      <div class="tier-price">₹49<span>/week</span></div>
+      <div class="tier-payout">Up to ₹2,000</div>
+      <div class="tier-hours">6 hrs covered</div>
+    </div>
+    <div class="tier-card" id="tier-pro" onclick="selectTier('pro')">
+      <div class="tier-name">Pro Shield</div>
+      <div class="tier-price">₹79<span>/week</span></div>
+      <div class="tier-payout">Up to ₹3,500</div>
+      <div class="tier-hours">8 hrs covered</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">AI Premium Calculation</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:16px">Adjust the sliders to see how your premium changes in real-time based on risk factors</p>
+
+    <div class="form-group">
+      <label class="form-label">Zone Risk Level <span id="zone-risk-label" style="color:var(--teal);font-weight:600">Medium (+₹3.43)</span></label>
+      <input type="range" min="0" max="2" step="1" value="1" oninput="recalcPremium()" id="sl-zone" style="width:100%"/>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400)"><span>Low</span><span>Medium</span><span>High</span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Season <span id="season-label" style="color:var(--teal);font-weight:600">Monsoon (+₹3.92)</span></label>
+      <input type="range" min="0" max="1" step="1" value="1" oninput="recalcPremium()" id="sl-season" style="width:100%"/>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400)"><span>Off-season</span><span>Monsoon</span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">AQI Forecast <span id="aqi-label" style="color:var(--teal);font-weight:600">Normal (₹0)</span></label>
+      <input type="range" min="50" max="500" step="10" value="180" oninput="recalcPremium()" id="sl-aqi" style="width:100%"/>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400)"><span>50 (Good)</span><span>500 (Severe)</span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Claims in Last 4 Weeks <span id="claims-label" style="color:var(--green);font-weight:600">0 claims (−₹2.45 bonus!)</span></label>
+      <input type="range" min="0" max="4" step="1" value="0" oninput="recalcPremium()" id="sl-claims" style="width:100%"/>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400)"><span>0 claims</span><span>4 claims</span></div>
+    </div>
+
+    <div class="premium-box">
+      <div class="premium-row"><span class="premium-label">Base premium (Standard)</span><span class="premium-val">₹49.00</span></div>
+      <div class="premium-row"><span class="premium-label">Zone risk adjustment</span><span class="premium-val pos" id="p-zone">+₹3.43</span></div>
+      <div class="premium-row"><span class="premium-label">Monsoon season</span><span class="premium-val pos" id="p-season">+₹3.92</span></div>
+      <div class="premium-row"><span class="premium-label">AQI forecast</span><span class="premium-val pos" id="p-aqi">+₹0.00</span></div>
+      <div class="premium-row"><span class="premium-label">No-claim bonus</span><span class="premium-val neg" id="p-noclaim">−₹2.45</span></div>
+      <div class="premium-row"><span class="premium-label">Your weekly premium</span><span class="premium-val" id="p-final">₹53.90</span></div>
+    </div>
+
+    <div id="policy-inactive">
+      <button class="btn btn-primary btn-full btn-lg" onclick="activatePolicy()">Activate Weekly Coverage for ₹<span id="activate-price">53.90</span></button>
+    </div>
+    <div id="policy-activating" style="display:none">
+      <div class="processing-overlay">
+        <div class="big-spinner"></div>
+        <p style="font-size:14px;color:var(--gray-600)">Processing payment & activating policy...</p>
+      </div>
+    </div>
+    <div id="policy-active" style="display:none">
+      <div class="alert alert-success">
+        <div class="alert-icon">✓</div>
+        <div><strong>Policy Active!</strong> You're covered until Sunday midnight. Renews automatically next Monday.</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary" style="flex:1" onclick="showPage('triggers')">View Live Triggers</button>
+        <button class="btn btn-primary" style="flex:1" onclick="showPage('claims')">View Claims</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: TRIGGERS ==================== -->
+<div class="page" id="page-triggers">
+  <div class="flex-between" style="margin-bottom:16px">
+    <div>
+      <div class="card-title" style="font-size:20px">Live Disruption Monitor</div>
+      <div class="text-muted">Bengaluru · Zone A · Updated just now</div>
+    </div>
+    <button class="btn btn-secondary" onclick="refreshTriggers()">↻ Refresh</button>
+  </div>
+
+  <div id="trigger-alert" style="display:none" class="alert alert-danger">
+    <div class="alert-icon">⚠</div>
+    <div><strong>Disruption Detected!</strong> T1 — Heavy Rainfall (68mm). Claim auto-initiated for your policy. Payout processing...</div>
+  </div>
+
+  <div class="triggers-grid" id="triggers-list">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-title">Simulate a Disruption Event</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:14px">Trigger a simulated weather event to see the auto-claim process</p>
+    <div class="form-grid" style="margin-bottom:14px">
+      <div class="form-group">
+        <label class="form-label">Event Type</label>
+        <select class="form-select" id="sim-type">
+          <option value="T1">T1 — Heavy Rainfall</option>
+          <option value="T3">T3 — Severe AQI</option>
+          <option value="T4">T4 — Curfew</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Severity</label>
+        <select class="form-select" id="sim-severity">
+          <option value="moderate">Moderate</option>
+          <option value="severe">Severe</option>
+          <option value="extreme">Extreme</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-danger btn-full" onclick="simulateTrigger()">⚡ Trigger Simulated Disruption</button>
+  </div>
+</div>
+
+<!-- ==================== PAGE: CLAIMS ==================== -->
+<div class="page" id="page-claims">
+  <div class="flex-between" style="margin-bottom:20px">
+    <div>
+      <div class="card-title" style="font-size:20px">Claims Management</div>
+      <div class="text-muted">Zero-touch automatic processing</div>
+    </div>
+    <span class="badge badge-green">Policy Active</span>
+  </div>
+
+  <!-- PENDING CLAIM -->
+  <div id="pending-claim" style="display:none">
+    <div class="card" style="border-color:#fca5a5;background:var(--red-light)">
+      <div class="section-title" style="color:var(--red)">⚡ Auto-Initiated Claim</div>
+      <div style="font-size:13px;color:#7f1d1d;margin-bottom:14px">Parametric trigger detected. Fraud validation in progress...</div>
+
+      <div id="fraud-validation">
+        <div style="margin-bottom:10px">
+          <div class="flex-between" style="margin-bottom:4px">
+            <span style="font-size:13px;color:var(--gray-600)">GPS Location Check</span>
+            <span id="gps-status" class="badge badge-amber">Checking...</span>
+          </div>
+          <div class="fraud-meter"><div class="fraud-fill" id="gps-bar" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div class="flex-between" style="margin-bottom:4px">
+            <span style="font-size:13px;color:var(--gray-600)">Peer Zone Comparison</span>
+            <span id="peer-status" class="badge badge-amber">Checking...</span>
+          </div>
+          <div class="fraud-meter"><div class="fraud-fill" id="peer-bar" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div class="flex-between" style="margin-bottom:4px">
+            <span style="font-size:13px;color:var(--gray-600)">Claim Frequency Check</span>
+            <span id="freq-status" class="badge badge-amber">Checking...</span>
+          </div>
+          <div class="fraud-meter"><div class="fraud-fill" id="freq-bar" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+
+      <div id="fraud-result" style="display:none;margin-top:14px">
+        <div class="alert alert-success">
+          <div class="alert-icon">✓</div>
+          <div><strong>Claim Approved!</strong> Fraud score: 0.08 (Clean). ₹875 will be credited to ravi.kumar@okicici within 2 minutes.</div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="completePayout()">Process Payout →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYOUT SUCCESS -->
+  <div id="payout-success" style="display:none">
+    <div class="card" style="border-color:#86efac">
+      <div class="success-anim" style="padding:16px 0">
+        <div class="success-circle">💰</div>
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:6px">₹875 Paid!</h3>
+        <p class="text-muted">Credited to ravi.kumar@okicici · Just now</p>
+        <div class="badge badge-green" style="margin-top:8px">UPI Transfer Complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIMS HISTORY -->
+  <div class="card">
+    <div class="section-title">Claims History</div>
+    <div id="claims-list">
+      <div class="claim-card">
+        <div class="claim-icon" style="background:#fef9c3">🌧</div>
+        <div class="claim-info">
+          <div class="claim-title">T1 — Heavy Rainfall (68mm)</div>
+          <div class="claim-meta">5 hrs disrupted · Mar 5, 2026 · GPS validated</div>
+        </div>
+        <div class="claim-right">
+          <div class="claim-amount">₹875</div>
+          <div class="claim-status status-paid">Paid</div>
+        </div>
+      </div>
+      <div class="claim-card">
+        <div class="claim-icon" style="background:#fee2e2">🌫</div>
+        <div class="claim-info">
+          <div class="claim-title">T3 — Severe AQI (418)</div>
+          <div class="claim-meta">3 hrs disrupted · Mar 10, 2026 · Peer validated</div>
+        </div>
+        <div class="claim-right">
+          <div class="claim-amount">₹0</div>
+          <div class="claim-status status-rejected">Rejected</div>
+        </div>
+      </div>
+      <div class="claim-card">
+        <div class="claim-icon" style="background:#dcfce7">✓</div>
+        <div class="claim-info">
+          <div class="claim-title">T1 — Heavy Rainfall (82mm)</div>
+          <div class="claim-meta">6 hrs disrupted · Mar 15, 2026 · Auto-processed</div>
+        </div>
+        <div class="claim-right">
+          <div class="claim-amount">₹1,050</div>
+          <div class="claim-status status-paid">Paid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Simulate Claim (Demo)</div>
+    <p class="text-muted" style="margin-bottom:14px">See the full zero-touch fraud detection and payout process</p>
+    <button class="btn btn-primary btn-full" onclick="simulateClaim()">⚡ Trigger Auto-Claim Demo</button>
+  </div>
+</div>
+
+<!-- ==================== PAGE: DASHBOARD ==================== -->
+<div class="page" id="page-dashboard">
+  <div class="flex-between" style="margin-bottom:20px">
+    <div>
+      <div class="card-title" style="font-size:20px">Worker Dashboard</div>
+      <div class="text-muted">Ravi Kumar · Amazon Flex · Bengaluru</div>
+    </div>
+    <span class="badge badge-teal">Week 12 Active</span>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val">₹1,925</div>
+      <div class="stat-label">Total Payouts</div>
+      <div class="stat-sub">This month</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">₹2,000</div>
+      <div class="stat-label">Coverage</div>
+      <div class="stat-sub">This week</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">2 / 3</div>
+      <div class="stat-label">Claims Paid</div>
+      <div class="stat-sub">vs rejected</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Earnings Protection This Week</div>
+    <div style="margin-bottom:12px">
+      <div class="flex-between" style="margin-bottom:5px">
+        <span style="font-size:13px;color:var(--gray-600)">Normal week avg</span>
+        <span style="font-size:13px;font-weight:500">₹4,200</span>
+      </div>
+      <div style="height:10px;background:var(--gray-200);border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:100%;background:var(--gray-400);border-radius:5px"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="flex-between" style="margin-bottom:5px">
+        <span style="font-size:13px;color:var(--gray-600)">Actual (disrupted)</span>
+        <span style="font-size:13px;font-weight:500">₹2,800</span>
+      </div>
+      <div style="height:10px;background:var(--gray-200);border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:66%;background:#fca5a5;border-radius:5px"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="flex-between" style="margin-bottom:5px">
+        <span style="font-size:13px;color:var(--gray-600)">GigShield payout</span>
+        <span style="font-size:13px;font-weight:500;color:var(--green)">+₹875</span>
+      </div>
+      <div style="height:10px;background:var(--gray-200);border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:21%;background:var(--green);border-radius:5px"></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="flex-between">
+      <span style="font-size:14px;font-weight:600">Effective Total</span>
+      <span style="font-size:18px;font-weight:600;color:var(--teal)">₹3,675</span>
+    </div>
+    <div class="text-muted" style="margin-top:4px;font-size:12px">87.5% of normal earnings protected</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Admin / Insurer View</div>
+    <div class="stats-row" style="margin-bottom:0">
+      <div class="stat-box"><div class="stat-val">1,247</div><div class="stat-label">Active Workers</div></div>
+      <div class="stat-box"><div class="stat-val">₹62.4K</div><div class="stat-label">Premiums/Week</div></div>
+      <div class="stat-box"><div class="stat-val">1.58</div><div class="stat-label">Loss Ratio</div></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-title" style="font-size:13px;margin-bottom:10px">Top Disruption Cities This Week</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="flex-between"><span style="font-size:13px">Delhi — AQI Severe</span><span class="badge badge-red">58 claims</span></div>
+        <div class="flex-between"><span style="font-size:13px">Bengaluru — Rainfall</span><span class="badge badge-amber">42 claims</span></div>
+        <div class="flex-between"><span style="font-size:13px">Mumbai — Rainfall</span><span class="badge badge-amber">31 claims</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="alert alert-warning" style="margin-bottom:0">
+      <div class="alert-icon">🔮</div>
+      <div><strong>Next Week Prediction:</strong> High monsoon risk. Estimated 210 claims. Recommended reserve: ₹1,45,000</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────────
+let currentStep = 1;
+let selectedTier = 'standard';
+let basePrices = {basic:29, standard:49, pro:79};
+let maxPayouts = {basic:1000, standard:2000, pro:3500};
+
+const triggerData = [
+  {id:'T1',name:'Heavy Rainfall',icon:'🌧',unit:'mm/6hr',threshold:50,value:22,bg:'#dbeafe'},
+  {id:'T2',name:'Extreme Heat',icon:'🌡',unit:'°C',threshold:45,value:34,bg:'#fee2e2'},
+  {id:'T3',name:'Severe Air Quality',icon:'🌫',unit:'AQI',threshold:400,value:185,bg:'#f3f4f6'},
+  {id:'T4',name:'Curfew / Section 144',icon:'🚧',unit:'alert',threshold:1,value:0,bg:'#fef9c3'},
+  {id:'T5',name:'Flood Warning (IMD)',icon:'🌊',unit:'alert',threshold:1,value:0,bg:'#dbeafe'},
+];
+
+// ── NAVIGATION ───────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    const pages = ['register','policy','triggers','claims','dashboard'];
+    t.classList.toggle('active', pages[i] === id);
+  });
+  if(id === 'triggers') renderTriggers();
+}
+
+// ── REGISTRATION ─────────────────────────────────────────────────────
+function nextStep(step) {
+  document.getElementById('reg-step' + currentStep).style.display = 'none';
+  currentStep = step;
+  if(step <= 3) {
+    document.getElementById('reg-step' + step).style.display = 'block';
+    updateStepUI(step);
+  }
+}
+
+function updateStepUI(step) {
+  const labels = ['','Step 1 of 3 — Personal Details','Step 2 of 3 — Platform Details','Step 3 of 3 — Earnings & Payment'];
+  document.getElementById('step-label').innerHTML = '<span>' + labels[step].split('—')[0] + '</span>—' + labels[step].split('—')[1];
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('s' + i);
+    el.className = 'step ' + (i < step ? 'done' : i === step ? 'active' : '');
+  });
+}
+
+function updateZoneRisk() {
+  const city = document.getElementById('r-city').value;
+  const box = document.getElementById('zone-risk-box');
+  if(['Delhi','Mumbai'].includes(city)) {
+    box.className = 'alert alert-danger';
+    box.innerHTML = '<div class="alert-icon">⚠</div><div><strong>High Risk Zone</strong> — Frequent disruption history. Your premium will be adjusted upward.</div>';
+  } else if(city === 'Bengaluru') {
+    box.className = 'alert alert-warning';
+    box.innerHTML = '<div class="alert-icon">⚠</div><div><strong>Medium Risk Zone</strong> — Moderate flood history. This may affect your premium slightly.</div>';
+  } else {
+    box.className = 'alert alert-success';
+    box.innerHTML = '<div class="alert-icon">✓</div><div><strong>Low Risk Zone</strong> — Historically safe zone. You may qualify for a zone discount.</div>';
+  }
+}
+
+function updateEarnCalc() {
+  const earn = parseFloat(document.getElementById('r-earn').value) || 0;
+  const daily = (earn / 6).toFixed(0);
+  const hourly = (earn / 6 / 8).toFixed(1);
+  const maxPay = daily;
+  document.getElementById('earn-calc').innerHTML =
+    '<div class="premium-row"><span class="premium-label">Weekly earnings</span><span class="premium-val">₹' + earn.toLocaleString() + '</span></div>' +
+    '<div class="premium-row"><span class="premium-label">Daily rate (6 days)</span><span class="premium-val">₹' + daily + '</span></div>' +
+    '<div class="premium-row"><span class="premium-label">Hourly rate</span><span class="premium-val">₹' + hourly + '/hr</span></div>' +
+    '<div class="premium-row"><span class="premium-label">Max possible payout (8hrs)</span><span class="premium-val">₹' + maxPay + '</span></div>';
+}
+
+function registerWorker() {
+  const btn = document.getElementById('reg-btn');
+  btn.innerHTML = '<span class="loader"></span> Registering...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('reg-step3').style.display = 'none';
+    document.getElementById('step-label').style.display = 'none';
+    document.querySelector('.steps').style.display = 'none';
+    document.getElementById('reg-success').style.display = 'block';
+    document.getElementById('policy-badge').style.display = 'inline';
+  }, 1800);
+}
+
+// ── POLICY ────────────────────────────────────────────────────────────
+function selectTier(tier) {
+  selectedTier = tier;
+  ['basic','standard','pro'].forEach(t => {
+    document.getElementById('tier-' + t).classList.toggle('selected', t === tier);
+  });
+  recalcPremium();
+}
+
+function recalcPremium() {
+  const base = basePrices[selectedTier];
+  const zoneVal = parseInt(document.getElementById('sl-zone').value);
+  const seasonVal = parseInt(document.getElementById('sl-season').value);
+  const aqiVal = parseInt(document.getElementById('sl-aqi').value);
+  const claimsVal = parseInt(document.getElementById('sl-claims').value);
+
+  const zoneAdj = [0, base * 0.07, base * 0.15][zoneVal];
+  const seasonAdj = seasonVal === 1 ? base * 0.08 : 0;
+  const aqiAdj = aqiVal > 300 ? base * 0.03 : 0;
+  const noClaimAdj = claimsVal === 0 ? -(base * 0.05) : 0;
+  const final = base + zoneAdj + seasonAdj + aqiAdj + noClaimAdj;
+
+  const zoneLabels = ['Low (₹0)', 'Medium (+₹' + zoneAdj.toFixed(2) + ')', 'High (+₹' + zoneAdj.toFixed(2) + ')'];
+  document.getElementById('zone-risk-label').textContent = zoneLabels[zoneVal];
+  document.getElementById('season-label').textContent = seasonVal === 1 ? 'Monsoon (+₹' + seasonAdj.toFixed(2) + ')' : 'Off-season (₹0)';
+  document.getElementById('aqi-label').textContent = aqiVal > 300 ? 'High AQI ' + aqiVal + ' (+₹' + aqiAdj.toFixed(2) + ')' : 'Normal AQI ' + aqiVal + ' (₹0)';
+  document.getElementById('claims-label').style.color = claimsVal === 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('claims-label').textContent = claimsVal === 0 ? '0 claims (−₹' + Math.abs(noClaimAdj).toFixed(2) + ' bonus!)' : claimsVal + ' claims (₹0)';
+
+  document.getElementById('p-zone').textContent = '+₹' + zoneAdj.toFixed(2);
+  document.getElementById('p-zone').className = 'premium-val ' + (zoneAdj > 0 ? 'pos' : '');
+  document.getElementById('p-season').textContent = seasonAdj > 0 ? '+₹' + seasonAdj.toFixed(2) : '₹0';
+  document.getElementById('p-aqi').textContent = aqiAdj > 0 ? '+₹' + aqiAdj.toFixed(2) : '₹0.00';
+  document.getElementById('p-noclaim').textContent = noClaimAdj < 0 ? '−₹' + Math.abs(noClaimAdj).toFixed(2) : '₹0';
+  document.getElementById('p-noclaim').className = 'premium-val ' + (noClaimAdj < 0 ? 'neg' : '');
+  document.getElementById('p-final').textContent = '₹' + final.toFixed(2);
+  document.getElementById('activate-price').textContent = final.toFixed(2);
+}
+
+function activatePolicy() {
+  document.getElementById('policy-inactive').style.display = 'none';
+  document.getElementById('policy-activating').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('policy-activating').style.display = 'none';
+    document.getElementById('policy-active').style.display = 'block';
+  }, 2000);
+}
+
+// ── TRIGGERS ──────────────────────────────────────────────────────────
+function renderTriggers(overrides = {}) {
+  const list = document.getElementById('triggers-list');
+  list.innerHTML = triggerData.map(t => {
+    const val = overrides[t.id] !== undefined ? overrides[t.id] : t.value;
+    const isTriggered = val >= t.threshold;
+    const pct = Math.min(100, Math.round((val / (t.threshold * 1.5)) * 100));
+    return `<div class="trigger-item ${isTriggered ? 'active-trigger' : ''}">
+      <div class="trigger-left">
+        <div class="trigger-icon" style="background:${t.bg}">${t.icon}</div>
+        <div>
+          <div class="trigger-name">${t.id} — ${t.name}</div>
+          <div class="trigger-val">${val} ${t.unit} / threshold: ${t.threshold} ${t.unit}</div>
+          <div style="margin-top:6px;width:160px;height:5px;background:var(--gray-200);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${isTriggered ? 'var(--red)' : 'var(--teal)'};border-radius:3px"></div>
+          </div>
+        </div>
+      </div>
+      <span class="trigger-status" style="${isTriggered ? 'background:var(--red);color:white' : ''}">${isTriggered ? '⚡ TRIGGERED' : 'Normal'}</span>
+    </div>`;
+  }).join('');
+}
+
+function refreshTriggers() {
+  const randomized = {};
+  triggerData.forEach(t => {
+    randomized[t.id] = t.id === 'T1' ? Math.round(Math.random() * 90) :
+                       t.id === 'T2' ? Math.round(28 + Math.random() * 18) :
+                       t.id === 'T3' ? Math.round(100 + Math.random() * 250) : 0;
+  });
+  renderTriggers(randomized);
+}
+
+function simulateTrigger() {
+  const type = document.getElementById('sim-type').value;
+  const severity = document.getElementById('sim-severity').value;
+  const overrides = {};
+  const vals = {T1:{moderate:58,severe:82,extreme:120}, T3:{moderate:420,severe:460,extreme:490}, T4:{moderate:1,severe:1,extreme:1}};
+  overrides[type] = vals[type][severity];
+  renderTriggers(overrides);
+  document.getElementById('trigger-alert').style.display = 'flex';
+  setTimeout(() => showPage('claims'), 1500);
+  setTimeout(() => { document.getElementById('pending-claim').style.display = 'block'; startFraudValidation(); }, 2000);
+}
+
+// ── CLAIMS ────────────────────────────────────────────────────────────
+function simulateClaim() {
+  document.getElementById('pending-claim').style.display = 'block';
+  document.getElementById('payout-success').style.display = 'none';
+  startFraudValidation();
+  window.scrollTo(0, 0);
+}
+
+function startFraudValidation() {
+  document.getElementById('fraud-result').style.display = 'none';
+  const checks = [
+    {bar:'gps-bar', status:'gps-status', delay:600, label:'Validated ✓'},
+    {bar:'peer-bar', status:'peer-status', delay:1200, label:'Validated ✓'},
+    {bar:'freq-bar', status:'freq-status', delay:1800, label:'Validated ✓'},
+  ];
+  checks.forEach(c => {
+    document.getElementById(c.status).className = 'badge badge-amber';
+    document.getElementById(c.status).textContent = 'Checking...';
+    document.getElementById(c.bar).style.width = '0%';
+    document.getElementById(c.bar).style.background = 'var(--amber)';
+  });
+  checks.forEach(c => {
+    setTimeout(() => {
+      document.getElementById(c.bar).style.width = '100%';
+      document.getElementById(c.bar).style.background = 'var(--green)';
+      document.getElementById(c.status).className = 'badge badge-green';
+      document.getElementById(c.status).textContent = c.label;
+    }, c.delay);
+  });
+  setTimeout(() => { document.getElementById('fraud-result').style.display = 'block'; }, 2200);
+}
+
+function completePayout() {
+  document.getElementById('pending-claim').style.display = 'none';
+  document.getElementById('payout-success').style.display = 'block';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+renderTriggers();
+recalcPremium();
+</script>
+</body>
+</html>
